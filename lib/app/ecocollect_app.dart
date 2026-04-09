@@ -44,7 +44,7 @@ class _EcoCollectAppState extends ConsumerState<EcoCollectApp> {
     return MaterialApp.router(
       title: 'EcoCollect',
       theme: buildAppTheme(),
-      routerConfig: buildRouter(),
+      routerConfig: buildRouter(ref: ref),
       debugShowCheckedModeBanner: false,
     );
   }

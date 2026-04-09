@@ -96,7 +96,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
-    String? errorMessage;
     try {
       final result = await _api.register(
         username: username,
@@ -106,24 +105,26 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
 
       if (result['success'] == true) {
+        state = state.copyWith(isLoading: false);
         return true;
       } else {
-        errorMessage = result['message'] ?? 'Registration failed';
-        state = state.copyWith(errorMessage: errorMessage);
+        final msg = result['message'] ?? 'Registration failed';
+        state = state.copyWith(isLoading: false, errorMessage: msg);
         return false;
       }
     } catch (e) {
-      errorMessage = 'Registration error: $e';
-      state = state.copyWith(errorMessage: errorMessage);
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Registration error: $e',
+      );
       return false;
-    } finally {
-      state = state.copyWith(isLoading: false, errorMessage: errorMessage ?? state.errorMessage);
     }
   }
 
   Future<void> updateUsername(String newName) async {
     final data = {
       'username': newName,
+      'role': state.role ?? 'Student',
       'isAuthenticated': true,
     };
     await _store.writeJson('ecocollect.auth', data);
