@@ -3,6 +3,7 @@ import 'package:ecocollect/app/widgets/eco_card.dart';
 import 'package:ecocollect/app/widgets/eco_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../state/connectivity_provider.dart';
 import '../../state/settings_provider.dart';
@@ -143,43 +144,46 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           const SizedBox(height: 18),
           const Text('This Week', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
           const SizedBox(height: 12),
-          _DayCard(
-            day: 'Monday',
-            date: 'Feb 16',
-            types: const [WasteType.recyclable],
-            onTapType: _showWasteDetails,
-          ),
-          const SizedBox(height: 12),
-          _DayCard(
-            day: 'Tuesday',
-            date: 'Feb 17',
-            types: const [WasteType.residual],
-            onTapType: _showWasteDetails,
-          ),
-          const SizedBox(height: 12),
-          _DayCard(
-            day: 'Wednesday',
-            date: 'Feb 18',
-            types: const [WasteType.biodegradable],
-            onTapType: _showWasteDetails,
-          ),
-          const SizedBox(height: 12),
-          _DayCard(
-            day: 'Thursday',
-            date: 'Feb 19',
-            types: const [WasteType.biodegradable, WasteType.recyclable],
-            onTapType: _showWasteDetails,
-          ),
-          const SizedBox(height: 12),
-          _DayCard(
-            day: 'Friday',
-            date: 'Feb 20',
-            types: const [WasteType.hazardous],
-            onTapType: _showWasteDetails,
-          ),
+          ..._buildWeekCards(),
         ],
       ),
     );
+  }
+
+  /// Returns the Monday of the current week.
+  DateTime _currentWeekMonday() {
+    final now = DateTime.now();
+    return now.subtract(Duration(days: now.weekday - 1));
+  }
+
+  List<Widget> _buildWeekCards() {
+    final monday = _currentWeekMonday();
+    final dayFmt = DateFormat('MMM d');
+
+    const scheduleMap = <int, List<WasteType>>{
+      0: [WasteType.recyclable],                          // Monday
+      1: [WasteType.residual],                             // Tuesday
+      2: [WasteType.biodegradable],                        // Wednesday
+      3: [WasteType.biodegradable, WasteType.recyclable],  // Thursday
+      4: [WasteType.hazardous],                            // Friday
+    };
+
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+    final cards = <Widget>[];
+    for (var i = 0; i < 5; i++) {
+      final date = monday.add(Duration(days: i));
+      if (i > 0) cards.add(const SizedBox(height: 12));
+      cards.add(
+        _DayCard(
+          day: dayNames[i],
+          date: dayFmt.format(date),
+          types: scheduleMap[i] ?? [],
+          onTapType: _showWasteDetails,
+        ),
+      );
+    }
+    return cards;
   }
 
   void _showWasteDetails(WasteType type) {

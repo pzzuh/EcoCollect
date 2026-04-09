@@ -1,20 +1,15 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ecocollect/app/ecocollect_app.dart';
 
 void main() {
-  testWidgets('EcoCollect boots to Home', (WidgetTester tester) async {
+  testWidgets('EcoCollect boots to Login screen', (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: EcoCollectApp()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Welcome'), findsOneWidget);
+    // App should start on the login screen since no user is authenticated.
+    expect(find.textContaining('Login'), findsWidgets);
+    expect(find.textContaining('Sign In'), findsOneWidget);
   });
 }

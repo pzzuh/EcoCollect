@@ -5,6 +5,7 @@ import 'package:ecocollect/state/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../state/connectivity_provider.dart';
 import '../../state/report_queue_provider.dart';
@@ -192,8 +193,24 @@ class HomeScreen extends ConsumerWidget {
 class _NextCollectionCard extends StatelessWidget {
   const _NextCollectionCard();
 
+  /// Finds the next collection day (Thursday of this week or next week).
+  /// Thursday is chosen because it collects both Biodegradable + Recyclable.
+  DateTime _nextCollectionDate() {
+    final now = DateTime.now();
+    // Thursday is weekday 4
+    var daysUntilThursday = (DateTime.thursday - now.weekday) % 7;
+    if (daysUntilThursday == 0 && now.hour >= 18) {
+      // If it's Thursday evening, show next week's
+      daysUntilThursday = 7;
+    }
+    return now.add(Duration(days: daysUntilThursday));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final nextDate = _nextCollectionDate();
+    final formatted = DateFormat('EEEE, MMM d').format(nextDate);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -211,10 +228,10 @@ class _NextCollectionCard extends StatelessWidget {
           ),
         ],
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
               Expanded(
                 child: Text(
@@ -228,17 +245,17 @@ class _NextCollectionCard extends StatelessWidget {
               Icon(Icons.calendar_month, color: Colors.white),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
-            'Thursday, Feb 12',
-            style: TextStyle(
+            formatted,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 26,
               fontWeight: FontWeight.w900,
             ),
           ),
-          SizedBox(height: 12),
-          Wrap(
+          const SizedBox(height: 12),
+          const Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [

@@ -3,7 +3,6 @@ import 'package:ecocollect/state/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:ui';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -100,27 +99,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Expanded(
             child: Container(
               decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: NetworkImage('https://picsum.photos/1200/800?blur=2'),
-                  fit: BoxFit.cover,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
                 ),
               ),
               child: Center(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(isDesktop ? 60 : 40),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                      child: Container(
+                  child: Container(
                         constraints: BoxConstraints(
                           maxWidth: isDesktop ? 450 : double.infinity,
                         ),
                         padding: EdgeInsets.all(isDesktop ? 50 : 40),
                         decoration: BoxDecoration(
-                          color: Colors.white.withAlpha(26),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white30),
+                          boxShadow: [
+                            BoxShadow(
+                              blurRadius: 24,
+                              offset: const Offset(0, 8),
+                              color: Colors.black.withAlpha(20),
+                            ),
+                          ],
                         ),
                         child: Form(
                           key: _formKey,
@@ -267,7 +269,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               const SizedBox(height: 40),
                               const Text(
-                                '© 2026 NDMU. All rights reserved.',
+                                '© 2026 EcoCollect. All rights reserved.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontSize: 12),
                               ),
@@ -279,8 +281,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ],
                           ),
                         ),
-                      ),
-                    ),
                   ),
                 ),
               ),

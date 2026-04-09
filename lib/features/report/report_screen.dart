@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ecocollect/app/router/app_routes.dart';
 import 'package:ecocollect/app/theme/app_colors.dart';
@@ -441,16 +441,28 @@ class _PhotoPicker extends StatelessWidget {
             crossAxisSpacing: 10,
           ),
           itemBuilder: (context, index) {
-            final file = File(photos[index].path);
             return Stack(
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.file(
-                    file,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
+                  child: FutureBuilder<Uint8List>(
+                    future: photos[index].readAsBytes(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return Image.memory(
+                          snapshot.data!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                        );
+                      }
+                      return Container(
+                        color: AppColors.mint,
+                        child: const Center(
+                          child: Icon(Icons.image, color: AppColors.green, size: 32),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 Positioned(

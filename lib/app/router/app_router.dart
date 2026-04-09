@@ -9,7 +9,9 @@ import 'package:ecocollect/features/report/report_success_screen.dart';
 import 'package:ecocollect/features/rewards/rewards_screen.dart';
 import 'package:ecocollect/features/schedule/schedule_screen.dart';
 import 'package:ecocollect/features/segregation/segregation_screen.dart';
+import 'package:ecocollect/state/auth_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 CustomTransitionPage<T> _fadeSlide<T>({
@@ -33,9 +35,37 @@ CustomTransitionPage<T> _fadeSlide<T>({
   );
 }
 
-GoRouter buildRouter() {
-  return GoRouter(
+/// Cached router instance so it isn't recreated on every build.
+GoRouter? _cachedRouter;
+
+GoRouter buildRouter({Ref? ref}) {
+  if (_cachedRouter != null) return _cachedRouter!;
+
+  _cachedRouter = GoRouter(
     initialLocation: AppRoutes.login,
+    redirect: (context, state) {
+      final authState = ref?.read(authProvider);
+      final isAuthenticated = authState?.isAuthenticated ?? false;
+      final isLoading = authState?.isLoading ?? true;
+
+      // While auth state is loading, don't redirect.
+      if (isLoading) return null;
+
+      final isOnAuth = state.matchedLocation == AppRoutes.login ||
+          state.matchedLocation == AppRoutes.register;
+
+      // If not authenticated and not on an auth page, redirect to login.
+      if (!isAuthenticated && !isOnAuth) {
+        return AppRoutes.login;
+      }
+
+      // If authenticated and on an auth page, redirect to home.
+      if (isAuthenticated && isOnAuth) {
+        return AppRoutes.home;
+      }
+
+      return null;
+    },
     routes: [
       GoRoute(
         path: AppRoutes.login,
@@ -91,4 +121,6 @@ GoRouter buildRouter() {
       ),
     ],
   );
+
+  return _cachedRouter!;
 }
